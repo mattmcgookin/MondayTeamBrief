@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NI South — Monday Morning Brief</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f2f5;
+    --white: #ffffff;
+    --brand: #0066cc;
+    --brand-dark: #004d99;
+    --brand-light: #e8f0fb;
+    --accent: #0066cc;
+    --accent2: #00875a;
+    --danger: #de350b;
+    --danger-bg: #ffebe6;
+    --success: #00875a;
+    --success-bg: #e3fcef;
+    --text: #172b4d;
+    --muted: #6b778c;
+    --border: #dfe1e6;
+    --surface: #ffffff;
+    --surface2: #f4f5f7;
+    --card-bg: #f4f5f7;
+    --radius: 12px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); font-family: 'Sora', sans-serif; font-size: 15px; line-height: 1.5; min-height: 100vh; padding-bottom: 40px; }
+
+  /* HEADER */
+  .app-header { background: var(--brand); color: white; padding: 24px 24px 36px; position: relative; overflow: hidden; margin-bottom: -20px; }
+  .app-header::after { content: ''; position: absolute; bottom: -20px; left: 0; right: 0; height: 40px; background: var(--bg); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+  .app-header .logo { font-size: 11px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.75; margin-bottom: 6px; }
+  .app-header h1 { font-size: clamp(22px, 4vw, 32px); font-weight: 700; line-height: 1.15; }
+  .app-header .subtitle { font-size: 13px; opacity: 0.8; margin-top: 6px; }
+
+  .container { max-width: 1000px; margin: 0 auto; padding: 40px 16px; }
+
+  /* STEPS */
+  .steps { display: flex; gap: 0; margin-bottom: 28px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--white); box-shadow: var(--shadow); }
+  .step { flex: 1; padding: 12px 14px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--white); display: flex; align-items: center; gap: 8px; border-right: 1px solid var(--border); transition: all 0.2s; }
+  .step:last-child { border-right: none; }
+  .step.active { background: var(--brand-light); color: var(--brand); }
+  .step.done { color: var(--success); background: var(--success-bg); }
+  .step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; color: var(--muted); }
+  .step.active .step-num { background: var(--brand); color: white; }
+  .step.done .step-num { background: var(--success); color: white; }
+
+  /* PANEL */
+  .panel { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .section-icon { width: 36px; height: 36px; border-radius: 9px; background: var(--brand-light); color: var(--brand); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .panel-title { font-size: 17px; font-weight: 700; color: var(--text); }
+  .panel-sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; margin-top: 4px; padding-left: 48px; }
+
+  /* INFO BADGE */
+  .info-badge { display: flex; align-items: flex-start; gap: 8px; background: var(--brand-light); border: 1px solid #b3d0f5; color: var(--brand-dark); font-size: 13px; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; line-height: 1.5; }
+
+  /* INPUTS */
+  .sales-pack-area, textarea, input[type="text"], input[type="number"], select {
+    width: 100%; background: var(--bg); border: 1.5px solid var(--border); border-radius: 8px;
+    color: var(--text); font-family: 'Sora', sans-serif; font-size: 14px; padding: 11px 14px;
+    outline: none; transition: border-color 0.15s; -webkit-appearance: none;
+  }
+  .sales-pack-area, textarea { resize: vertical; line-height: 1.6; }
+  .sales-pack-area { min-height: 180px; }
+  .sales-pack-area:focus, textarea:focus, input:focus, select:focus { border-color: var(--brand); background: white; }
+  .sales-pack-area::placeholder, textarea::placeholder, input::placeholder { color: var(--muted); }
+  select { cursor: pointer; }
+
+  /* METRICS */
+  .parsed-preview { margin-top: 20px; display: none; }
+  .parsed-preview.show { display: block; }
+  .preview-title { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--success); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .metric-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .metric-card .m-label { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
+  .metric-card .m-value { font-size: 20px; font-weight: 700; color: var(--text); }
+  .metric-card .m-var { font-size: 12px; margin-top: 2px; }
+  .pos { color: var(--success); } .neg { color: var(--danger); } .neut { color: var(--muted); }
+
+  /* TABLES */
+  .rep-perf-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .rep-perf-table th { text-align: left; padding: 8px 10px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border-bottom: 2px solid var(--border); background: var(--bg); }
+  .rep-perf-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .rep-perf-table tr:last-child td { border-bottom: none; }
+  .rep-perf-table tr:hover td { background: var(--bg); }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .pill.green { background: #e3fcef; color: var(--success); }
+  .pill.red { background: var(--danger-bg); color: var(--danger); }
+  .pill.amber { background: #fff3cd; color: #856404; }
+
+  /* REP SLOTS */
+  .rep-list { display: flex; flex-direction: column; gap: 10px; }
+  .rep-entry { background: var(--white); border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; transition: border-color 0.15s; box-shadow: var(--shadow); }
+  .rep-entry:focus-within { border-color: var(--brand); }
+  .rep-header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; user-select: none; }
+  .rep-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--brand); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: white; flex-shrink: 0; }
+  .rep-name-input { flex: 1; background: transparent; border: none; color: var(--text); font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; outline: none; }
+  .rep-name-input::placeholder { color: var(--muted); font-weight: 400; }
+  .rep-status { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 700; }
+  .rep-status.empty { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+  .rep-status.filled { background: var(--success-bg); color: var(--success); }
+  .rep-toggle { color: var(--muted); font-size: 16px; }
+  .rep-body { padding: 0 16px 16px; display: none; }
+  .rep-body.open { display: block; }
+  .rep-body textarea { min-height: 140px; }
+  .add-rep-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: transparent; border: 1.5px dashed var(--border); color: var(--muted); padding: 12px 20px; border-radius: 10px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; width: 100%; transition: all 0.2s; margin-top: 10px; }
+  .add-rep-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+
+  /* TABS */
+  .tab-row { display: flex; gap: 8px; margin-bottom: 20px; }
+  .tab-btn { flex: 1; padding: 10px 16px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--bg); color: var(--muted); font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .tab-btn.active { background: var(--brand-light); border-color: var(--brand); color: var(--brand); }
+  .tab-btn:hover:not(.active) { border-color: var(--brand); color: var(--brand); }
+
+  /* FEEDBACK */
+  .csv-feedback-ok { background: var(--success-bg); border: 1px solid #b3e6cc; color: var(--success); padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  .csv-feedback-err { background: var(--danger-bg); border: 1px solid #ffbdad; color: var(--danger); padding: 12px 16px; border-radius: 8px; font-size: 13px; }
+
+  /* FIELDS */
+  .context-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 600px) { .context-row { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+
+  /* BUTTONS */
+  .generate-btn { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--brand); color: white; border: none; border-radius: var(--radius); padding: 16px 36px; font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; transition: all 0.2s; box-shadow: var(--shadow-lg); }
+  .generate-btn:hover { background: var(--brand-dark); transform: translateY(-1px); }
+  .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .generate-btn .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+  .generate-btn.loading .spinner { display: block; }
+  .generate-btn.loading .btn-text { opacity: 0.7; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .nav-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--white); color: var(--text); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 13px 24px; font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow); }
+  .nav-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+  .reset-btn { background: transparent; border: 1.5px solid var(--border); color: var(--muted); padding: 10px 20px; border-radius: 8px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .reset-btn:hover { border-color: var(--danger); color: var(--danger); }
+  .copy-btn { display: flex; align-items: center; gap: 6px; background: var(--white); border: 1.5px solid var(--border); color: var(--text); padding: 8px 16px; border-radius: 8px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .copy-btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn-row { display: flex; gap: 12px; }
+
+  /* OUTPUT */
+  #output-section { display: none; }
+  .output-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+  .output-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 700px) { .summary-grid { grid-template-columns: 1fr; } }
+  .summary-card { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+  .summary-card.full-width { grid-column: 1 / -1; }
+  .card-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .card-label.wins { color: var(--success); }
+  .card-label.pipeline { color: var(--brand); }
+  .card-label.risks { color: var(--danger); }
+  .card-label.priorities { color: #7c3aed; }
+  .card-label.actions { color: #0891b2; }
+  .card-label.narrative { color: var(--muted); }
+  .card-label.salesdata { color: #d97706; }
+  .card-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: currentColor; }
+  .summary-content { font-size: 14px; line-height: 1.7; color: var(--text); white-space: pre-wrap; }
+  .narrative-content { font-size: 15px; line-height: 1.8; color: var(--text); white-space: pre-wrap; font-weight: 300; }
+  .rep-breakdown { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .rep-row { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; background: var(--bg); border-radius: 8px; font-size: 13px; line-height: 1.5; border: 1px solid var(--border); }
+  .rep-badge { background: var(--brand); color: white; font-weight: 700; font-size: 10px; padding: 3px 8px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+  .error-msg { background: var(--danger-bg); border: 1px solid #ffbdad; color: var(--danger); padding: 14px 18px; border-radius: 8px; font-size: 14px; }
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+  .week-label { font-size: 22px; font-weight: 700; color: var(--text); }
+  .snap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .snap-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .snap-label { font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .snap-val { font-size: 20px; font-weight: 700; color: var(--text); }
+  .snap-var { font-size: 12px; margin-top: 3px; }
+  .preview-title { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--success); margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<div class="app-header">
+  <div class="logo">Lynas Foodservice · NI South</div>
+  <h1>Monday Morning Brief</h1>
+  <div class="subtitle">Sales data + rep updates — one director-ready summary</div>
+</div>
+
+<div class="container">
+
+  <div class="steps">
+    <div class="step active" id="step1-indicator"><div class="step-num">1</div> Sales Data</div>
+    <div class="step" id="step2-indicator"><div class="step-num">2</div> Rep Updates</div>
+    <div class="step" id="step3-indicator"><div class="step-num">3</div> Context</div>
+    <div class="step" id="step4-indicator"><div class="step-num">4</div> Generate</div>
+  </div>
+
+  <!-- STEP 1: SALES PACK -->
+  <div id="step1-section">
+    <div class="panel">
+      <div class="section-header">
+        <div class="section-icon">📊</div>
+        <div class="panel-title">NI South — Weekly Sales Data</div>
+      </div>
+      <div class="panel-sub">Paste the NI South section from your Lynas weekly sales pack. You can skip this step if you don't have the data yet.</div>
+      <div class="info-badge">💡 Copy the NI South rows from the PDF — include the team total row and individual rep lines for best results.</div>
+      <textarea class="sales-pack-area" id="salesPackText" placeholder="Paste NI South sales data here...
+
+Example format:
+NI South  £579,388  £64,839  £3,354  £133,248  £12,312  -£986  23.00%  -0.31%  -0.51%
+Alison Adams  £38,951  -£12,155  -£18,119  £10,098  -£1,729  -£2,442  25.93%  3.95%  2.78%
+Chris Culbertson  £50,769  £2,572  £1,419  ...
+(etc.)" oninput="onSalesInput()"></textarea>
+
+      <div class="parsed-preview" id="parsedPreview">
+        <div class="preview-title">✓ Extracted — NI South at a Glance</div>
+        <div class="metrics-grid" id="metricsGrid"></div>
+        <div style="overflow-x:auto;">
+          <table class="rep-perf-table" id="repPerfTable">
+            <thead><tr><th>Rep</th><th>LW Sales</th><th>vs LY</th><th>vs Target</th><th>LW Cash</th><th>Cash vs LY</th><th>Cash vs Tgt</th><th>Margin</th><th>Margin vs Tgt</th></tr></thead>
+            <tbody id="repPerfBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="nav-btn" style="flex:1;" onclick="goToStep(2)">Continue to Rep Updates →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: REP UPDATES -->
+  <div id="step2-section" style="display:none;">
+    <div class="panel">
+      <div class="section-header">
+        <div class="section-icon">👥</div>
+        <div class="panel-title">Rep Weekly Updates</div>
+      </div>
+      <div class="panel-sub">Load submissions from Microsoft Forms, or paste updates manually.</div>
+
+      <div class="tab-row">
+        <button class="tab-btn active" id="tab-sp" onclick="switchTab('sp')">📋 Load from Microsoft Forms</button>
+        <button class="tab-btn" id="tab-manual" onclick="switchTab('manual')">✏️ Paste manually</button>
+      </div>
+
+      <!-- FORMS TAB -->
+      <div id="tab-sp-panel">
+        <div class="info-badge" style="margin-bottom:16px;">
+          💡 In your Form → <strong>Responses</strong> tab → <strong>Open in Excel</strong>. Copy the URL from your browser and paste it below.
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label>Microsoft Forms Excel URL (from your browser)</label>
+          <input type="text" id="spApiUrl"
+            placeholder="https://yourcompany-my.sharepoint.com/personal/.../_layouts/15/Doc.aspx?..."
+            style="width:100%;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:10px 14px;outline:none;"
+            onchange="saveSpUrl()">
+        </div>
+
+        <div class="info-badge" style="margin-bottom:16px; border-color: rgba(79,195,161,0.3); background: rgba(79,195,161,0.06); color: var(--accent2);">
+          ✋ Can't get it working automatically? Use the <strong>CSV paste method</strong> below — it's just as fast.
+        </div>
+
+        <div style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:14px;">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);margin-bottom:10px;">📥 Paste Forms CSV instead (recommended)</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">In your Form → <strong>Responses</strong> → click <strong>⋯</strong> → <strong>Download responses (.csv)</strong> → open the file → select all → copy → paste below.</div>
+          <textarea id="formsCsvText" class="sales-pack-area" style="min-height:120px;margin-bottom:10px;"
+            placeholder="Paste the CSV content here — include the header row..."></textarea>
+          <button class="nav-btn" style="width:100%;background:var(--accent);color:#000;border-color:var(--accent);font-weight:700;" onclick="importFromCSV()">
+            ⬆ Import from CSV
+          </button>
+        </div>
+
+        <div id="sp-feedback" style="display:none;margin-bottom:12px;"></div>
+      </div>
+
+      <!-- MANUAL TAB -->
+      <div id="tab-manual-panel" style="display:none;">
+        <div class="rep-list" id="repList"></div>
+        <button class="add-rep-btn" onclick="addRep()"><span>＋</span> Add another rep</button>
+      </div>
+
+      <!-- POPULATED SLOTS — shown after pull or import -->
+      <div id="populated-slots" style="display:none;margin-top:20px;">
+        <div class="preview-title" style="margin-bottom:12px;" id="populatedTitle">✓ Updates loaded — review &amp; edit below</div>
+        <div class="rep-list" id="repListImported"></div>
+        <button class="add-rep-btn" onclick="addRepTo('repListImported')"><span>＋</span> Add a rep manually</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="reset-btn" onclick="goToStep(1)">← Back</button>
+      <button class="nav-btn" style="flex:1;" onclick="goToStep(3)">Continue to Context →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: CONTEXT -->
+  <div id="step3-section" style="display:none;">
+    <div class="panel">
+      <div class="section-header">
+        <div class="section-icon">⚙️</div>
+        <div class="panel-title">Week Context</div>
+      </div>
+      <div class="panel-sub">Optional — helps the AI frame the summary correctly for your Sales Director.</div>
+      <div class="context-row">
+        <div class="field"><label>Week of</label><input type="text" id="weekDate" placeholder="e.g. 16 June 2025"></div>
+        <div class="field"><label>Reps submitting updates</label><input type="number" id="teamSize" placeholder="e.g. 11" min="1" max="20"></div>
+      </div>
+      <div class="field" style="margin-bottom:16px;">
+        <label>Key business context this week?</label>
+        <textarea id="bizContext" rows="3" placeholder="e.g. End of quarter push, new product launch, competitor activity, trade show..."></textarea>
+      </div>
+      <div class="field">
+        <label>Summary tone</label>
+        <select id="summaryTone">
+          <option value="executive">Executive — concise, punchy, board-level</option>
+          <option value="detailed">Detailed — thorough with specifics</option>
+          <option value="action">Action-focused — lead with what needs doing</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="reset-btn" onclick="goToStep(2)">← Back</button>
+      <button class="generate-btn" id="generateBtn" onclick="generateSummary()" style="flex:1;">
+        <div class="spinner"></div>
+        <span class="btn-text">✦ Generate Monday Brief</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div id="output-section">
+    <div class="divider"></div>
+    <div class="output-header">
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--brand);margin-bottom:6px;">Monday Morning Brief · NI South</div>
+        <div class="week-label" id="outputWeekLabel">Weekly Summary</div>
+        <div class="output-meta" id="outputMeta"></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="copy-btn" onclick="copyBrief()">⎘ Copy Full Brief</button>
+        <button class="reset-btn" onclick="resetAll()">Start New Week</button>
+      </div>
+    </div>
+    <div id="summaryOutput"></div>
+  </div>
+
+</div><!-- /container -->
+<script>
+let repCount = 0;
+
+// ─── SALES PACK PARSING ───────────────────────────────────────────────────────
+
+function onSalesInput() {
+  const raw = document.getElementById('salesPackText').value.trim();
+  if (!raw) { document.getElementById('parsedPreview').classList.remove('show'); return; }
+  const p = parseSalesPack(raw);
+  if (p) renderPreview(p);
+}
+
+// Skip lines that are not individual reps
+const SKIP_PREFIXES = ['ni south','ni defunct','total','counter','contracts','default','house accts','other','former rep','wholesale','nI key','roi','scotland'];
+
+function parseSalesPack(raw) {
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  let teamRow = null;
+  const repRows = [];
+
+  for (const line of lines) {
+    const low = line.toLowerCase();
+
+    // Capture team total row
+    if (!teamRow && (low.startsWith('ni south') || low.match(/^ni\s+south/))) {
+      teamRow = parseRow(line, 'NI South');
+      continue;
+    }
+
+    // Skip non-rep lines
+    if (SKIP_PREFIXES.some(p => low.startsWith(p))) continue;
+
+    // Shane Crossan (MST) — merge sales into Shane Crossan, skip as separate entry
+    if (low.startsWith('shane crossan (mst)') || low.startsWith('shane crossan(mst)')) {
+      const existing = repRows.find(r => r.name === 'Shane Crossan');
+      if (existing) {
+        // Add MST sales figures into the combined Shane Crossan row
+        const mst = parseRow(line, 'Shane Crossan (MST)');
+        if (mst) {
+          existing.sales = addCurrency(existing.salesN, mst.salesN);
+          existing.salesN += mst.salesN;
+          existing.vsLY = addCurrency(existing.vsLYN, mst.vsLYN);
+          existing.vsLYN += mst.vsLYN;
+          existing.vsTarget = addCurrency(existing.vsTargetN, mst.vsTargetN);
+          existing.vsTargetN += mst.vsTargetN;
+          existing.cash = addCurrency(existing.cashN, mst.cashN);
+          existing.cashN += mst.cashN;
+          existing.cashVsLY = addCurrency(existing.cashVsLYN, mst.cashVsLYN);
+          existing.cashVsLYN += mst.cashVsLYN;
+          existing.cashVsTgt = addCurrency(existing.cashVsTgtN, mst.cashVsTgtN);
+          existing.cashVsTgtN += mst.cashVsTgtN;
+        }
+      }
+      continue;
+    }
+
+    // Any line with 3+ £ tokens — treat as a rep row
+    if ((line.match(/£/g)||[]).length >= 3) {
+      const name = cleanRepName(extractName(line));
+      if (name && !repRows.find(r => r.name === name)) {
+        const r = parseRow(line, name);
+        if (r) repRows.push(r);
+      }
+    }
+  }
+
+  return { team: teamRow, reps: repRows, raw };
+}
+
+function addCurrency(a, b) {
+  const total = a + b;
+  const sign = total < 0 ? '-' : '';
+  return sign + '£' + Math.abs(Math.round(total)).toLocaleString();
+}
+
+// Strips trailing junk and normalises rep name
+function cleanRepName(raw) {
+  // Remove anything in parentheses like (Wholesale), (MST), (Get Fresh) etc
+  let name = raw.replace(/\s*\(.*?\)/g, '').trim();
+  // Title-case
+  name = name.replace(/\w\S*/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+  // Ignore if it looks like a non-person line
+  const low = name.toLowerCase();
+  if (SKIP_PREFIXES.some(p => low.startsWith(p))) return null;
+  if (name.length < 3) return null;
+  return name;
+}
+
+function extractName(line) {
+  const m = line.match(/^([^£\d\-]+)/);
+  return (m ? m[1] : line.slice(0,30)).trim().replace(/\s+/g,' ');
+}
+
+function parseRow(line, name) {
+  const tokens = line.match(/(-?£[\d,]+(?:\.\d+)?|-?\d+\.\d+%)/g) || [];
+  if (tokens.length < 1) return null;
+  const num = t => parseFloat(t.replace(/[£,%]/g,'').replace(/,/g,'')) || 0;
+  return {
+    name,
+    sales: tokens[0]||'—', salesN: num(tokens[0]||'0'),
+    vsLY: tokens[1]||'—', vsLYN: num(tokens[1]||'0'),
+    vsTarget: tokens[2]||'—', vsTargetN: num(tokens[2]||'0'),
+    cash: tokens[3]||'—', cashN: num(tokens[3]||'0'),
+    cashVsLY: tokens[4]||'—', cashVsLYN: num(tokens[4]||'0'),
+    cashVsTgt: tokens[5]||'—', cashVsTgtN: num(tokens[5]||'0'),
+    margin: tokens[6]||'—', marginN: num(tokens[6]||'0'),
+    marginVsTgt: tokens[7]||'—', marginVsTgtN: num(tokens[7]||'0'),
+    marginVsLY: tokens[8]||'—',
+  };
+}
+
+function vc(n) { return n > 0 ? 'pos' : n < 0 ? 'neg' : 'neut'; }
+function pc(n) { return n > 0 ? 'green' : 'red'; }
+
+function renderPreview(p) {
+  const grid = document.getElementById('metricsGrid');
+  const tbody = document.getElementById('repPerfBody');
+  if (p.team) {
+    const t = p.team;
+    grid.innerHTML = `
+      <div class="metric-card"><div class="m-label">LW Sales</div><div class="m-value">${t.sales}</div><div class="m-var ${vc(t.vsLYN)}">vs LY: ${t.vsLY}</div></div>
+      <div class="metric-card"><div class="m-label">Sales vs Target</div><div class="m-value ${vc(t.vsTargetN)}">${t.vsTarget}</div><div class="m-var neut">sales variance</div></div>
+      <div class="metric-card"><div class="m-label">LW Cash Contrib</div><div class="m-value">${t.cash}</div><div class="m-var ${vc(t.cashVsLYN)}">vs LY: ${t.cashVsLY}</div></div>
+      <div class="metric-card"><div class="m-label">Cash vs Target</div><div class="m-value ${vc(t.cashVsTgtN)}">${t.cashVsTgt}</div><div class="m-var neut">cash variance</div></div>
+      <div class="metric-card"><div class="m-label">Margin</div><div class="m-value">${t.margin}</div><div class="m-var ${vc(t.marginVsTgtN)}">vs Target: ${t.marginVsTgt}</div></div>`;
+  } else {
+    grid.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:8px 0;">Include the NI South team total row for headline metrics.</div>';
+  }
+  tbody.innerHTML = p.reps.length
+    ? p.reps.map(r=>`<tr><td><strong>${r.name}</strong></td><td>${r.sales}</td><td><span class="pill ${pc(r.vsLYN)}">${r.vsLY}</span></td><td><span class="pill ${pc(r.vsTargetN)}">${r.vsTarget}</span></td><td>${r.cash}</td><td><span class="pill ${pc(r.cashVsLYN||0)}">${r.cashVsLY}</span></td><td><span class="pill ${pc(r.cashVsTgtN||0)}">${r.cashVsTgt}</span></td><td>${r.margin}</td><td><span class="pill ${pc(r.marginVsTgtN)}">${r.marginVsTgt}</span></td></tr>`).join('')
+    : '<tr><td colspan="6" style="color:var(--muted);padding:14px;">No individual rep rows detected. Paste more rows from the report.</td></tr>';
+  document.getElementById('parsedPreview').classList.add('show');
+  populateRepSlots(p.reps);
+}
+
+// Auto-populate rep name slots from parsed sales data
+function populateRepSlots(reps) {
+  if (!reps || reps.length === 0) return;
+  // Clear existing empty slots
+  const list = document.getElementById('repList');
+  // Keep any slots that already have updates typed in
+  const existing = [];
+  for (let i = 1; i <= repCount; i++) {
+    const nameEl = document.getElementById(`rn-${i}`);
+    const updateEl = document.getElementById(`ru-${i}`);
+    if (nameEl && updateEl && updateEl.value.trim()) {
+      existing.push({ name: nameEl.value.trim(), update: updateEl.value.trim() });
+    }
+  }
+  // Rebuild list
+  list.innerHTML = '';
+  repCount = 0;
+  // Add a slot for each rep from the sales data
+  reps.forEach(r => {
+    const existingEntry = existing.find(e => e.name.toLowerCase() === r.name.toLowerCase());
+    addRep(r.name, existingEntry ? existingEntry.update : '');
+  });
+  // Re-add any existing updates for names not in sales data
+  existing.forEach(e => {
+    if (!reps.find(r => r.name.toLowerCase() === e.name.toLowerCase())) {
+      addRep(e.name, e.update);
+    }
+  });
+}
+
+// ─── TAB SWITCHING ────────────────────────────────────────────────────────────
+
+function switchTab(tab) {
+  const tabs = { sp: ['tab-sp-panel','tab-sp'], manual: ['tab-manual-panel','tab-manual'] };
+  Object.entries(tabs).forEach(([key, [panelId, btnId]]) => {
+    document.getElementById(panelId).style.display = key === tab ? 'block' : 'none';
+    document.getElementById(btnId).classList.toggle('active', key === tab);
+  });
+}
+
+// Save SP URL between sessions
+function saveSpUrl() {
+  try { localStorage.setItem('lynas_sp_url', document.getElementById('spApiUrl').value); } catch(e) {}
+}
+window.addEventListener('DOMContentLoaded', () => {
+  try {
+    const saved = localStorage.getItem('lynas_sp_url');
+    if (saved) document.getElementById('spApiUrl').value = saved;
+  } catch(e) {}
+});
+
+// ─── FORMS CSV IMPORT ────────────────────────────────────────────────────────
+
+function importFromCSV() {
+  const raw = document.getElementById('formsCsvText').value.trim();
+  if (!raw) { showSpFeedback('error', 'Nothing pasted — copy the CSV content from Excel and paste it above.'); return; }
+
+  try {
+    const rows = parseCSV(raw);
+    if (rows.length < 2) { showSpFeedback('error', 'Could not read the CSV — make sure you copied including the header row.'); return; }
+
+    const headers = rows[0].map(h => h.toLowerCase().trim());
+    const dataRows = rows.slice(1).filter(r => r.some(c => c.trim()));
+
+    // Find columns flexibly by keyword matching
+    const col = (...keywords) => headers.findIndex(h => keywords.some(k => h.includes(k.toLowerCase())));
+
+    const iName  = col('your name', 'rep name', 'name');
+    const iPrios = col('priorities', 'priority', 'top prior');
+    const iWins  = col('wins', 'progress');
+    const iChal  = col('challenge', 'blocker');
+    const iNotes = col('notes', 'comments');
+
+    if (iName < 0) {
+      showSpFeedback('error', "Couldn't find a name column. Make sure your Form has a question called 'Your name'.");
+      return;
+    }
+
+    // Find up to 3 opportunity sets
+    const oppSets = [];
+    for (let n = 1; n <= 3; n++) {
+      oppSets.push({
+        iCust:   col(`opportunity ${n} — customer`, `opp${n} customer`, `opportunity ${n} customer`, `customer ${n}`),
+        iDetail: col(`opportunity ${n} — detail`, `opp${n} detail`, `opportunity ${n} detail`, `detail ${n}`),
+        iVal:    col(`opportunity ${n} — est`, `opp${n} value`, `opportunity ${n} value`, `value ${n}`, `est. value ${n}`),
+        iSupp:   col(`opportunity ${n} — support`, `opp${n} support`, `opportunity ${n} support`, `support ${n}`),
+      });
+    }
+
+    const imported = [];
+    for (const row of dataRows) {
+      const name = (row[iName] || '').trim();
+      if (!name) continue;
+
+      let update = '';
+
+      if (iPrios >= 0 && row[iPrios]?.trim())
+        update += `1️⃣ Top Priorities This Week\n${row[iPrios].trim()}\n\n`;
+
+      let oppText = '';
+      oppSets.forEach(({ iCust, iDetail, iVal, iSupp }) => {
+        const cust   = iCust   >= 0 ? (row[iCust]   || '').trim() : '';
+        const detail = iDetail >= 0 ? (row[iDetail] || '').trim() : '';
+        const val    = iVal    >= 0 ? (row[iVal]    || '').trim() : '';
+        const supp   = iSupp   >= 0 ? (row[iSupp]   || '').trim() : '';
+        if (cust || detail) {
+          oppText += `Customer: ${cust||'—'}\nOpportunity: ${detail||'—'}\nEst. Value: ${val||'—'}\nSupport Needed: ${supp||'—'}\n\n`;
+        }
+      });
+      if (oppText) update += `2️⃣ Key Opportunities / Pipeline Focus\n${oppText}`;
+
+      if (iWins >= 0 && row[iWins]?.trim())
+        update += `3️⃣ Wins & Progress Since Last Week\n${row[iWins].trim()}\n\n`;
+      if (iChal >= 0 && row[iChal]?.trim())
+        update += `4️⃣ Challenges/Blockers\n${row[iChal].trim()}\n\n`;
+      if (iNotes >= 0 && row[iNotes]?.trim())
+        update += `💬 Notes/Comments\n${row[iNotes].trim()}`;
+
+      imported.push({ name, update: update.trim() });
+    }
+
+    if (!imported.length) {
+      showSpFeedback('error', 'No responses found in the CSV. Make sure at least one rep has submitted.');
+      return;
+    }
+
+    const importedList = document.getElementById('repListImported');
+    importedList.innerHTML = '';
+    imported.forEach(({ name, update }) => addRepTo('repListImported', name, update));
+    document.getElementById('populated-slots').style.display = 'block';
+    document.getElementById('populatedTitle').textContent = `✓ ${imported.length} update${imported.length !== 1 ? 's' : ''} imported — review below`;
+    showSpFeedback('ok', `✓ ${imported.length} rep update${imported.length !== 1 ? 's' : ''} loaded successfully.`);
+
+  } catch(e) {
+    console.error(e);
+    showSpFeedback('error', `Parse error: ${e.message}. Make sure you copied the full CSV including the header row.`);
+  }
+}
+
+// RFC 4180 CSV parser
+function parseCSV(text) {
+  const rows = []; let row = [], cell = '', inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], nx = text[i+1];
+    if (inQ) {
+      if (ch==='"' && nx==='"') { cell+='"'; i++; }
+      else if (ch==='"') inQ=false;
+      else cell+=ch;
+    } else {
+      if (ch==='"') inQ=true;
+      else if (ch===',') { row.push(cell); cell=''; }
+      else if (ch==='\n' || (ch==='\r' && nx==='\n')) {
+        row.push(cell); cell='';
+        if (row.some(c=>c)) rows.push(row);
+        row=[]; if (ch==='\r') i++;
+      } else cell+=ch;
+    }
+  }
+  if (cell||row.length) { row.push(cell); if(row.some(c=>c)) rows.push(row); }
+  return rows;
+}
+
+function showSpFeedback(type, msg) {
+  const fb = document.getElementById('sp-feedback');
+  fb.className = type === 'ok' ? 'csv-feedback-ok' : 'csv-feedback-err';
+  fb.textContent = msg;
+  fb.style.display = 'block';
+}
+
+// ─── TAB-AWARE REP MANAGEMENT ─────────────────────────────────────────────────
+
+function addRep(name='', update='') {
+  repCount++;
+  const id = repCount;
+  const av = name ? name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2) : `R${id}`;
+  const list = document.getElementById('repList');
+  const d = document.createElement('div');
+  d.className='rep-entry'; d.id=`rep-${id}`;
+  d.innerHTML=`
+    <div class="rep-header" onclick="toggleRep(${id})">
+      <div class="rep-avatar" id="av-${id}">${av}</div>
+      <input class="rep-name-input" id="rn-${id}" type="text" placeholder="Rep name…" value="${name}" oninput="upAv(${id})" onclick="event.stopPropagation()">
+      <span class="rep-status ${update?'filled':'empty'}" id="rs-${id}">${update?'Update added':'Empty'}</span>
+      <span class="rep-toggle" id="rt-${id}">▼</span>
+    </div>
+    <div class="rep-body open" id="rb-${id}">
+      <textarea id="ru-${id}" placeholder="Paste this rep's weekly update here…" oninput="chkSt(${id})">${update}</textarea>
+    </div>`;
+  list.appendChild(d);
+  if (update) chkSt(id);
+}
+function toggleRep(id) {
+  const b=document.getElementById(`rb-${id}`), t=document.getElementById(`rt-${id}`);
+  const o=b.classList.contains('open'); b.classList.toggle('open',!o); t.textContent=o?'▶':'▼';
+}
+function upAv(id) {
+  const n=document.getElementById(`rn-${id}`).value.trim();
+  document.getElementById(`av-${id}`).textContent=n?n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2):`R${id}`;
+}
+function chkSt(id) {
+  const v=document.getElementById(`ru-${id}`).value.trim(), s=document.getElementById(`rs-${id}`);
+  s.textContent=v?'Update added':'Empty'; s.className=`rep-status ${v?'filled':'empty'}`;
+}
+function getReps() {
+  const reps=[];
+  for (let i=1;i<=repCount;i++) {
+    const el=document.getElementById(`rep-${i}`); if(!el) continue;
+    const name=(document.getElementById(`rn-${i}`)?.value||'').trim()||`Rep ${i}`;
+    const update=(document.getElementById(`ru-${i}`)?.value||'').trim();
+    if(update) reps.push({name,update});
+  }
+  return reps;
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+
+function goToStep(n) {
+  if (n===3 && getReps().length===0) { alert('Please add at least one rep update before continuing.'); return; }
+  for (let i=1;i<=3;i++) document.getElementById(`step${i}-section`).style.display = i===n?'block':'none';
+  setStep(n);
+}
+function setStep(n) {
+  for (let i=1;i<=4;i++) {
+    const el=document.getElementById(`step${i}-indicator`);
+    el.classList.remove('active','done');
+    if(i<n) el.classList.add('done');
+    if(i===n) el.classList.add('active');
+  }
+}
+
+// ─── GENERATE ────────────────────────────────────────────────────────────────
+
+async function generateSummary() {
+  const reps=getReps(); if(!reps.length) return;
+  const weekDate=document.getElementById('weekDate').value.trim();
+  const teamSize=document.getElementById('teamSize').value.trim();
+  const bizCtx=document.getElementById('bizContext').value.trim();
+  const tone=document.getElementById('summaryTone').value;
+  const salesRaw=document.getElementById('salesPackText').value.trim();
+
+  const toneDesc={
+    executive:'concise and punchy — suitable for a Sales Director. Lead with most important insights. No waffle.',
+    detailed:'thorough and detailed — include specifics, names, and values where available.',
+    action:'action-oriented — lead every section with what needs to happen. Frame insights as decisions required.'
+  }[tone];
+
+  const repsText=reps.map((r,i)=>`--- REP ${i+1}: ${r.name} ---\n${r.update}`).join('\n\n');
+  const salesCtx=salesRaw?`\n\nNI SOUTH SALES PACK DATA (from weekly report):\n${salesRaw}\n\nUse this data to comment on each rep's actual sales vs LY and vs target. Flag any rep significantly below target or last year. Give an overall team sales headline.`:'';
+
+  const prompt=`You are a Sales Manager assistant in the foodservice industry managing the NI South territory. ${weekDate?`Week of ${weekDate}.`:''} ${teamSize?`${teamSize} reps submitting updates.`:''} ${bizCtx?`Business context: ${bizCtx}.`:''}${salesCtx}
+
+Produce a Monday morning briefing for the Sales Director. Tone: ${toneDesc}
+
+Rep update template: 1) Top Priorities, 2) Key Opportunities/Pipeline (Customer, Opportunity, Est. Value, Support Needed), 3) Wins & Progress, 4) Challenges/Blockers, 5) Notes/Comments.
+
+Rep updates:
+${repsText}
+
+Respond ONLY with raw JSON (no markdown fences, no preamble):
+{
+  "weekSummary": "2-3 sentence narrative — big picture including sales position if data available",
+  "salesHeadline": "1-2 sentences on NI South overall sales performance — green/amber/red, key numbers vs LY and target",
+  "topPerformers": "2-3 reps who stood out positively — sales data and/or update quality (use • bullets, give reason)",
+  "watchList": "1-3 reps needing attention — below target, blockers, concerns (use • bullets, explain briefly why)",
+  "topPriorities": "Team's top 3-5 collective priorities this week (use • bullets)",
+  "keyOpportunities": [{ "rep": "name", "customer": "Customer", "opportunity": "description", "value": "est value or blank", "support": "support needed or blank" }],
+  "wins": "Key wins and progress across the team (use • bullets)",
+  "risksAndBlockers": "Challenges, blockers or risks needing manager attention (use • bullets, flag urgent ones ⚠)",
+  "actionItemsForManager": "Specific actions YOU as manager need to take or decisions needed (use • bullets)",
+  "repHighlights": [{ "rep": "name", "oneLineSummary": "One sentence combining sales numbers + qualitative update" }]
+}`;
+
+  const btn=document.getElementById('generateBtn');
+  btn.classList.add('loading'); btn.disabled=true; setStep(4);
+
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1500, messages:[{role:'user',content:prompt}] })
+    });
+    const data=await res.json();
+    const text=data.content.map(i=>i.text||'').join('');
+    const parsed=JSON.parse(text.replace(/```json|```/g,'').trim());
+    const salesP=salesRaw?parseSalesPack(salesRaw):null;
+    renderOutput(parsed,weekDate,reps.length,teamSize,salesP);
+    for(let i=1;i<=3;i++) document.getElementById(`step${i}-section`).style.display='none';
+    document.getElementById('output-section').style.display='block';
+  } catch(err) {
+    console.error(err);
+    for(let i=1;i<=3;i++) document.getElementById(`step${i}-section`).style.display='none';
+    document.getElementById('output-section').style.display='block';
+    document.getElementById('summaryOutput').innerHTML=`<div class="error-msg">⚠ Error generating summary: ${err.message}. Please try again.</div>`;
+  } finally { btn.classList.remove('loading'); btn.disabled=false; }
+}
+
+// ─── RENDER OUTPUT ────────────────────────────────────────────────────────────
+
+function renderOutput(d,weekDate,repCnt,teamSize,sp) {
+  const wl=weekDate?`w/c ${weekDate}`:'Weekly Summary';
+  document.getElementById('outputWeekLabel').textContent=wl;
+  document.getElementById('outputMeta').textContent=`${repCnt} rep update${repCnt!==1?'s':''} analysed${teamSize?` · ${teamSize} reps reporting`:''}${sp?' · Sales data included':''}`;
+
+  // Sales block
+  let salesBlock='';
+  if (sp) {
+    const t=sp.team;
+    let topBar='';
+    if (t) {
+      topBar=`<div class="snap-grid">
+        <div class="snap-card"><div class="snap-label">LW Sales</div><div class="snap-val">${t.sales}</div><div class="snap-var ${vc(t.vsLYN)}">vs LY ${t.vsLY}</div></div>
+        <div class="snap-card"><div class="snap-label">Sales vs Target</div><div class="snap-val ${vc(t.vsTargetN)}">${t.vsTarget}</div><div class="snap-var neut">sales variance</div></div>
+        <div class="snap-card"><div class="snap-label">LW Cash Contrib</div><div class="snap-val">${t.cash}</div><div class="snap-var ${vc(t.cashVsLYN)}">vs LY ${t.cashVsLY}</div></div>
+        <div class="snap-card"><div class="snap-label">Cash vs Target</div><div class="snap-val ${vc(t.cashVsTgtN)}">${t.cashVsTgt}</div><div class="snap-var neut">cash variance</div></div>
+        <div class="snap-card"><div class="snap-label">LW Margin</div><div class="snap-val">${t.margin}</div><div class="snap-var ${vc(t.marginVsTgtN)}">vs Target ${t.marginVsTgt}</div></div>
+      </div>`;
+    }
+    let repTable='';
+    if (sp.reps.length) {
+      const rows=sp.reps.map(r=>`<tr>
+        <td><strong>${r.name}</strong></td>
+        <td>${r.sales}</td>
+        <td><span class="pill ${pc(r.vsLYN)}">${r.vsLY}</span></td>
+        <td><span class="pill ${pc(r.vsTargetN)}">${r.vsTarget}</span></td>
+        <td>${r.cash}</td>
+        <td><span class="pill ${pc(r.cashVsLYN)}">${r.cashVsLY}</span></td>
+        <td><span class="pill ${pc(r.cashVsTgtN)}">${r.cashVsTgt}</span></td>
+        <td>${r.margin}</td>
+        <td><span class="pill ${pc(r.marginVsTgtN)}">${r.marginVsTgt}</span></td>
+      </tr>`).join('');
+      repTable=`<div style="overflow-x:auto;margin-top:10px;"><table class="rep-perf-table">
+        <thead><tr><th>Rep</th><th>LW Sales</th><th>vs LY</th><th>vs Target</th><th>LW Cash</th><th>Cash vs LY</th><th>Cash vs Tgt</th><th>Margin</th><th>Margin vs Tgt</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>`;
+    }
+    salesBlock=`<div class="summary-card full-width" style="margin-bottom:16px;border-color:rgba(249,115,22,0.35);">
+      <div class="card-label salesdata"><div class="card-dot" style="background:#f97316;"></div>NI South — Sales Performance</div>
+      <div class="summary-content" style="margin-bottom:12px;">${d.salesHeadline||''}</div>
+      ${topBar}${repTable}
+    </div>`;
+  } else if (d.salesHeadline) {
+    salesBlock=`<div class="summary-card full-width" style="margin-bottom:16px;border-color:rgba(249,115,22,0.35);"><div class="card-label salesdata"><div class="card-dot" style="background:#f97316;"></div>NI South — Sales Performance</div><div class="summary-content">${d.salesHeadline}</div></div>`;
+  }
+
+  // Pipeline
+  const pipe=(d.keyOpportunities||[]).length
+    ? d.keyOpportunities.map(o=>`<div class="rep-row"><div class="rep-badge">${o.rep}</div><div><strong>${o.customer}</strong> — ${o.opportunity}${o.value?`<span style="color:var(--accent);font-weight:600;"> · ${o.value}</span>`:''}${o.support?`<br><span style="color:var(--muted);font-size:12px;">Support needed: ${o.support}</span>`:''}</div></div>`).join('')
+    : '<div style="color:var(--muted);font-size:14px;">No pipeline opportunities flagged.</div>';
+
+  // Rep highlights with inline sales data
+  const salesMap={};
+  if(sp) sp.reps.forEach(r=>{ salesMap[r.name.toLowerCase()]=r; });
+  const highlights=(d.repHighlights||[]).map(r=>{
+    const key=Object.keys(salesMap).find(k=>k.split(' ')[0]===r.rep.toLowerCase().split(' ')[0]);
+    const s=key?salesMap[key]:null;
+    const badge=r.rep.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    return `<div class="rep-row">
+      <div class="rep-badge">${badge}</div>
+      <div style="flex:1;">
+        <div style="font-weight:600;">${r.rep}${s?` <span style="color:var(--muted);font-size:12px;font-weight:400;">${s.sales} &nbsp;·&nbsp; vs LY <span class="${vc(s.vsLYN)}" style="font-weight:600;">${s.vsLY}</span> &nbsp;·&nbsp; vs Tgt <span class="${vc(s.vsTargetN)}" style="font-weight:600;">${s.vsTarget}</span></span>`:''}</div>
+        <div style="margin-top:3px;font-size:13px;color:var(--text);">${r.oneLineSummary}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('summaryOutput').innerHTML=`
+    ${salesBlock}
+    <div class="summary-card full-width" style="margin-bottom:16px;border-color:rgba(122,127,154,0.3);">
+      <div class="card-label narrative">📋 Week Overview</div>
+      <div class="narrative-content">${d.weekSummary||''}</div>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-card"><div class="card-label wins"><div class="card-dot"></div>Top Performers</div><div class="summary-content">${d.topPerformers||'None flagged.'}</div></div>
+      <div class="summary-card"><div class="card-label risks"><div class="card-dot"></div>Watch List</div><div class="summary-content">${d.watchList||'None flagged.'}</div></div>
+      <div class="summary-card"><div class="card-label priorities"><div class="card-dot"></div>Team Priorities</div><div class="summary-content">${d.topPriorities||'None flagged.'}</div></div>
+      <div class="summary-card"><div class="card-label wins"><div class="card-dot"></div>Wins & Progress</div><div class="summary-content">${d.wins||'None flagged.'}</div></div>
+      <div class="summary-card"><div class="card-label risks"><div class="card-dot"></div>Risks & Blockers</div><div class="summary-content">${d.risksAndBlockers||'None flagged.'}</div></div>
+      <div class="summary-card"><div class="card-label actions"><div class="card-dot"></div>Actions for You</div><div class="summary-content">${d.actionItemsForManager||'None flagged.'}</div></div>
+    </div>
+    <div class="summary-card full-width" style="margin-bottom:16px;">
+      <div class="card-label pipeline"><div class="card-dot"></div>Pipeline & Opportunities</div>
+      <div class="rep-breakdown">${pipe}</div>
+    </div>
+    ${highlights?`<div class="summary-card full-width"><div class="card-label narrative">👤 Rep by Rep Snapshot</div><div class="rep-breakdown">${highlights}</div></div>`:''}
+  `;
+}
+
+function copyBrief() {
+  const content=document.getElementById('summaryOutput').innerText;
+  const week=document.getElementById('outputWeekLabel').textContent;
+  navigator.clipboard.writeText(`MONDAY MORNING BRIEF — NI SOUTH — ${week}\n\n${content}`).then(()=>{
+    const btn=event.target; btn.textContent='✓ Copied!';
+    setTimeout(()=>btn.textContent='⎘ Copy Full Brief',2000);
+  });
+}
+
+function resetAll() {
+  if(!confirm('Start fresh for a new week? This will clear all data.')) return;
+  document.getElementById('repList').innerHTML='';
+  repCount=0;
+  ['salesPackText','weekDate','teamSize','bizContext'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('parsedPreview').classList.remove('show');
+  document.getElementById('output-section').style.display='none';
+  for(let i=1;i<=3;i++) document.getElementById(`step${i}-section`).style.display='none';
+  document.getElementById('step1-section').style.display='block';
+  setStep(1);
+  for(let i=1;i<=3;i++) addRep();
+}
+
+// Init — start with 3 blank slots; they'll be replaced when sales data is pasted
+for(let i=1;i<=3;i++) addRep();
+</script>
+</body>
+</html>
